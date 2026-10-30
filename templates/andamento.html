@@ -1,0 +1,183 @@
+<title>Nome do Projeto — Andamento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: coluna única de leitura; topo com pendências e progresso, depois feito/falta e a linha do tempo vertical por marco. */
+:root{
+  --bg:#f6f6fb; --surface:#ffffff; --ink:#191a2b; --muted:#5d6079; --line:#e3e4ef;
+  --accent:#5b4ee6; --accent-soft:#ecebfd;
+  --ok:#14825a; --ok-soft:#e3f5ec; --warn:#a86200; --warn-soft:#fdf1dc; --todo:#8a8da6; --todo-soft:#f0f0f6;
+  --band:#fff6e0; --band-ink:#5c3d00; --band-line:#f0d38c;
+  --f-display:"Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11121c; --surface:#1a1b29; --ink:#ececf6; --muted:#a2a5bf; --line:#2c2e42;
+  --accent:#9d94ff; --accent-soft:#272549;
+  --ok:#4fd19b; --ok-soft:#173527; --warn:#f2b45a; --warn-soft:#3a2b12; --todo:#7f829c; --todo-soft:#23243a;
+  --band:#3a2d0e; --band-ink:#ffe2a6; --band-line:#6b5420; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11121c; --surface:#1a1b29; --ink:#ececf6; --muted:#a2a5bf; --line:#2c2e42;
+  --accent:#9d94ff; --accent-soft:#272549;
+  --ok:#4fd19b; --ok-soft:#173527; --warn:#f2b45a; --warn-soft:#3a2b12; --todo:#7f829c; --todo-soft:#23243a;
+  --band:#3a2d0e; --band-ink:#ffe2a6; --band-line:#6b5420; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,34px)} h2{font-size:21px} h3{font-size:16px}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{display:grid;gap:8px}
+header p{color:var(--muted);max-width:68ch}
+
+/* Tarja de pendências */
+.band{background:var(--band);color:var(--band-ink);border:1px solid var(--band-line);border-radius:14px;padding:18px 20px;display:grid;gap:10px}
+.band h2{font-size:18px;color:var(--band-ink)}
+.band ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.band small{opacity:.85}
+
+/* Progresso */
+.progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px}
+.meter .big{font:700 40px/1 var(--f-display)}
+.bar{height:10px;border-radius:99px;background:var(--todo-soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}}
+.meter p{color:var(--muted);font-size:14px}
+
+/* Feito / falta */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:12px;min-width:0}
+.list ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+.dot.ok{background:var(--ok-soft);color:var(--ok)} .dot.todo{background:var(--todo-soft);color:var(--todo)} .dot.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* Linha do tempo */
+.timeline{display:grid;gap:0}
+.ms{display:grid;grid-template-columns:118px 28px 1fr;gap:0 14px}
+.ms .when{padding-top:14px;text-align:right;color:var(--muted);font:500 13px/1.35 var(--f-mono)}
+.rail{position:relative;display:flex;justify-content:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.ms:first-child .rail::before{top:18px} .ms:last-child .rail::before{bottom:calc(100% - 22px)}
+.node{position:relative;margin-top:14px;width:16px;height:16px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--todo);background:var(--todo-soft)}
+.ms.done .node{box-shadow:0 0 0 2px var(--ok);background:var(--ok)}
+.ms.now .node{box-shadow:0 0 0 2px var(--accent);background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px 16px;margin-bottom:14px;display:grid;gap:10px;min-width:0}
+.ms.now .card{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.card .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.pill{font:500 12px/1 var(--f-mono);padding:5px 9px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.now{background:var(--accent-soft);color:var(--accent)} .pill.todo{background:var(--todo-soft);color:var(--muted)} .pill.dep{background:var(--warn-soft);color:var(--warn)}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--ink)}
+.card .why{color:var(--muted);font-size:14px}
+.new{font:600 11px/1 var(--f-mono);color:var(--accent);background:var(--accent-soft);padding:3px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+footer{color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (max-width:620px){
+  .ms{grid-template-columns:20px 1fr;gap:0 12px}
+  .ms .when{grid-column:2;text-align:left;padding-top:0;order:-1;margin-top:12px;margin-bottom:6px}
+  .rail{grid-row:1 / span 2;grid-column:1}
+  .card{grid-column:2}
+}
+</style>
+
+<!-- Modelo da skill projeto-estruturado. Troque os textos marcados com <…>; mantenha a ordem:
+     tarja de pendências → medidores → feito/falta → linha do tempo. Classes de marco: done | now | (nada) -->
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Nome do Projeto · andamento · DD/MM/AAAA</span>
+    <h1>Onde estamos e o que falta até o piloto</h1>
+    <p>Resumo de uma ou duas frases: o que já está no ar e o que mudou desde a última atualização. Pedidos novos aparecem marcados como <span class="new">NOVO</span>.</p>
+  </header>
+
+  <section class="band" aria-labelledby="pend">
+    <h2 id="pend">O que vou precisar de você (nada disso trava hoje)</h2>
+    <ol>
+      <li><b>Exemplo de pedido</b>: o que é e por que serve. <small>Para o Marco 2.</small></li>
+      <li><b>Autorização de terceiro</b>: eu preparo o passo a passo com os links quando chegar a hora. <small>Para o Marco 3.</small></li>
+    </ol>
+  </section>
+
+  <section class="progress" aria-label="Progresso">
+    <div class="meter">
+      <span class="eyebrow">Marco 1 · protótipo no ar</span>
+      <span class="big mono">60%</span>
+      <div class="bar"><i style="width:60%"></i></div>
+      <p>O que falta para fechar o marco, em uma frase.</p>
+    </div>
+    <div class="meter">
+      <span class="eyebrow">Até o piloto</span>
+      <span class="big mono">15%</span>
+      <div class="bar"><i style="width:15%"></i></div>
+      <p>Se a porcentagem caiu, explique: o escopo cresceu com os pedidos novos.</p>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="list">
+      <h2>Já feito</h2>
+      <ul>
+        <li><span class="dot ok">✓</span><span>Servidor preparado com HTTPS</span></li>
+        <li><span class="dot ok">✓</span><span>Pesquisa de mercado e concorrentes</span></li>
+        <li><span class="dot ok">✓</span><span>Projeto organizado: decisões, regras de qualidade, segurança, custos</span></li>
+      </ul>
+    </div>
+    <div class="list">
+      <h2>Falta até o piloto</h2>
+      <ul>
+        <li><span class="dot warn">!</span><span>Item em andamento agora</span></li>
+        <li><span class="dot todo">·</span><span>Próximo item</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:14px" aria-labelledby="tl">
+    <div style="display:grid;gap:6px">
+      <h2 id="tl">Linha do tempo</h2>
+      <div class="legend">
+        <span><i class="dot ok" style="width:10px;height:10px"></i>concluído</span>
+        <span><i class="dot" style="width:10px;height:10px;background:var(--accent)"></i>agora</span>
+        <span><i class="dot todo" style="width:10px;height:10px;border:1px solid var(--todo)"></i>a fazer</span>
+        <span>Datas são estimativas e dizem do que dependem.</span>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="ms done">
+        <div class="when">DD – DD mês</div><div class="rail"><span class="node"></span></div>
+        <div class="card"><div class="top"><h3>Marco 0 · Base</h3><span class="pill ok">concluído</span></div>
+          <ul><li>Servidor, pesquisa, organização, contrato</li></ul></div>
+      </div>
+      <div class="ms now">
+        <div class="when">DD – DD mês</div><div class="rail"><span class="node"></span></div>
+        <div class="card"><div class="top"><h3>Marco 1 · Protótipo no ar</h3><span class="pill now">60% · agora</span></div>
+          <ul><li>Servidor e telas do fluxo principal</li><li>Publicação e teste no navegador</li></ul></div>
+      </div>
+      <div class="ms">
+        <div class="when">DD – DD mês</div><div class="rail"><span class="node"></span></div>
+        <div class="card"><div class="top"><h3>Marco 2 · Do jeito do cliente</h3><span class="pill todo">a fazer</span></div>
+          <ul><li><span class="new">NOVO</span> Pedido novo do dono, já com a solução</li></ul></div>
+      </div>
+      <div class="ms">
+        <div class="when">~N dias após a autorização</div><div class="rail"><span class="node"></span></div>
+        <div class="card"><div class="top"><h3>Marco 3 · Integrações</h3><span class="pill dep">depende de terceiros</span></div>
+          <ul><li>O que só funciona depois que alguém autorizar</li></ul></div>
+      </div>
+      <div class="ms">
+        <div class="when">mês</div><div class="rail"><span class="node"></span></div>
+        <div class="card"><div class="top"><h3>Marco 4 · Piloto</h3><span class="pill todo">a fazer</span></div>
+          <ul><li>Uso real em paralelo com o sistema antigo e dia da virada</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Detalhes, decisões e diário completos ficam no ACOMPANHAMENTO.md do repositório.</footer>
+</div>

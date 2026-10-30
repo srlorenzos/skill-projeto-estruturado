@@ -1,0 +1,68 @@
+# CI mínima da skill projeto-estruturado (Node + pnpm). Ajuste comandos à stack.
+# Jobs: qualidade (formato, lint, tipos, testes), segredos (gitleaks) e licenças (lista permitida).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Lint, tipos e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  segredos:
+    name: Varredura de segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # O resultado aparece no log; o upload de relatório consome cota de armazenamento da conta.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  licencas:
+    name: Auditoria de licenças
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Bloquear licenças copyleft
+        run: >
+          pnpm licenses list --prod --json > licencas.json &&
+          node -e "
+            const permitidas = ['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','0BSD','MPL-2.0','CC0-1.0','BlueOak-1.0.0','Unlicense','OFL-1.1'];
+            const lista = require('./licencas.json');
+            const ruins = Object.keys(lista).filter(l => !l.split(/ OR | AND |[()]/).some(p => permitidas.includes(p.trim())));
+            if (ruins.length) { console.error('Licenças não permitidas:', ruins, ruins.map(l => lista[l].map(p => p.name))); process.exit(1); }
+            console.log('Licenças OK:', Object.keys(lista).join(', ') || 'nenhuma dependência');
+          "
