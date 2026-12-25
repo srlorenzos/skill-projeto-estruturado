@@ -73,4 +73,4 @@ MIT. Use, adapte e compartilhe.
 
 ---
 
-Feito por **Eduardo Lorenzo** · [LinkedIn](https://linkedin.com/in/srlorenzos) · [Instagram](https://www.instagram.com/srlorenzos/) · [GitHub](https://github.com/srlorenzos)
+Feito por **Eduardo Lorenzo** · [Portfólio](https://portfolio.coube.shop) · [LinkedIn](https://www.linkedin.com/in/srlorenzo) · [GitHub](https://github.com/srlorenzos)
